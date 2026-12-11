@@ -1,7 +1,7 @@
 # 账单显微镜 · 纯前端 JS 版移植计划
 
-> 分支：`js-port`（基于 `main` @ `b3e7fb9`）
-> 目标：把现有 Python 后端的账单解析与统计口径，用纯 JavaScript 重写到浏览器端，产出可在 GitHub Pages 直接在线使用的静态版本。
+> 分支：`js-port`（基于 `main` @ `b3e7fb9`）  
+> 目标：把现有 Python 后端的账单解析与统计口径，用纯 JavaScript 重写到浏览器端，产出可在 GitHub Pages 直接在线使用的静态版本。  
 > 参考对象：`mumuxiaya/wechat-alipay-bill-insight`（纯前端、无后端、无网络请求、Pages 在线可用）。
 
 ---
@@ -15,28 +15,39 @@
 ## 二、目标与非目标
 
 **目标**
+
 - 浏览器内完成：文件解析（微信/支付宝 csv/xlsx）→ 净支出等口径计算 → 图表 → 明细检索 → 消费人格 → 分享卡片 → 导出。
 - 静态部署到 GitHub Pages（可用 `gh-pages` 分支或仓库 `/docs`），无任何后端/API。
 - 无网络请求、无用户数据外传，双击 HTML 或用 `python -m http.server` 都能跑。
 
+**四项已确认决策（开工前拍板）**
+
+| 决策点 | 结论 |
+|---|---|
+| 多用户/登录 | **彻底删除**：纯前端无意义，改单用户本地态 |
+| 本地持久化 | **明细留内存（刷新即走）+ 配置存 localStorage**（如商户→分类修正、UI 偏好）；**不引入 IndexedDB**——它属持久化，与"刷新即清空"的隐私卖点冲突，且本项目明细无需跨会话 |
+| xlsx 解析 | **自研 zip+xml**：浏览器原生 `DecompressionStream('deflate-raw')` 解压 + DOMParser 读 XML，零第三方库 |
+| 分享"链接+二维码" | **接受降级**：仅导出 PNG / 复制文本；去掉服务端快照链接与二维码 |
+
 **本版不做**（与 Python 版的明确边界，写进 README）
+
 - 多用户注册/登录/token 隔离 → 改为纯本地单用户
-- SQLite 持久化 → 改浏览器 `localStorage`（只存必要状态，明细默认只在内存）
-- 服务端分享快照 `/s/<id>.html` → 改为纯前端导出 PNG / 复制文本，去掉链接+二维码中的"服务端存储"语义
+- SQLite 持久化 → 明细只在内存，配置用 `localStorage`
+- 服务端分享快照 `/s/<id>.html` → 改为纯前端导出 PNG / 复制文本，无链接+二维码
 
 ## 三、总体架构（纯浏览器，模块映射）
 
-| Python 现状 | JS 版对应 | 说明 |
-|---|---|---|
-| `core/xlsx.py` 读 xlsx | `assets/xlsx.js` | 用 SheetJS(xlsx) 或自研 zip+xml 读取；优先成熟库，避免重复造轮子 |
-| `core/parse.py` 编码探测/表头识别/金额时间归一化 | `assets/parser.js` | TextDecoder GBK + 语义表头扫描 + 金额/时间解析，逐行对齐 390 行逻辑 |
-| `core/classify.py` RULES/词库 | `assets/classify.js` | 词库原样搬（100+ 关键词有序表），命中理由保留 |
-| `core/analytics.py` 聚合 | `assets/analytics.js` | 净支出/退款/月度/类目/时段/商家/订阅/异常/人格全部改成纯函数，输入记录数组输出图表数据 |
-| `core/store.py` 去重/持久化 | `assets/store.js` | 内存数组 + 平台/交易单号幂等；可选 localStorage 缓存 |
-| `app.py` 路由 / `core/auth.py` | 删除（无后端） | 多用户/token 全部去掉 |
-| `web/app.js` 视图与交互 | 复用改造 | 现有 1625 行 UI 可复用，把 API 调用换成直接调本地 analytics 模块 |
+| Python 现状                         | JS 版对应                | 说明                                              |
+| --------------------------------- | --------------------- | ----------------------------------------------- |
+| `core/xlsx.py` 读 xlsx             | `assets/xlsx.js`      | **自研**：zip 中央目录解析 + `DecompressionStream('deflate-raw')` + DOMParser，零依赖 |
+| `core/parse.py` 编码探测/表头识别/金额时间归一化 | `assets/parser.js`    | TextDecoder GBK + 语义表头扫描 + 金额/时间解析，逐行对齐 390 行逻辑 |
+| `core/classify.py` RULES/词库       | `assets/classify.js`  | 词库原样搬（100+ 关键词有序表），命中理由保留                       |
+| `core/analytics.py` 聚合            | `assets/analytics.js` | 净支出/退款/月度/类目/时段/商家/订阅/异常/人格全部改成纯函数，输入记录数组输出图表数据 |
+| `core/store.py` 去重/持久化            | `assets/store.js`     | 内存数组 + 平台/交易单号幂等；localStorage 仅存分类修正与偏好         |
+| `app.py` 路由 / `core/auth.py`      | `assets/api.js` 本地分发器 | 保留 `api(url, opts)` 签名，把 `/api/*` 映射到本地模块；多用户/token 全部去掉 |
+| `web/app.js` 视图与交互                | 复用改造                  | 保留 1625 行 UI 全部渲染逻辑，仅删登录相关、把 `api()` 换成本地分发   |
 
-脚本加载顺序（无打包，参考对方项目）：
+脚本加载顺序（无打包，参考对方项目）：  
 `echarts → xlsx/SheetJS → parser → classify → analytics → charts → app`
 
 ## 四、关键口径对齐（必须逐条对齐 Python 版，不能想当然）
@@ -54,27 +65,28 @@
 
 ## 五、功能取舍与降级清单
 
-| 功能 | Python 版 | JS 版处理 |
-|---|---|---|
-| 上传解析 / 去重 / 三口径 | ✅ | 完整移植 |
-| 月度趋势 + 下钻 | ✅ | 移植（图表已有 ECharts） |
-| 消费类目 / 时间热力 / 商家 TOP | ✅ | 移植 |
-| 明细检索 / 逐笔分类理由 | ✅ | 移植 |
-| 订阅与固定支出 / 消费观察 | ✅ | 移植 |
-| 消费人格 | ✅ | 移植 |
-| 分享卡片 PNG / 弹图 | ✅ | 复用现有 Canvas 渲染逻辑（纯前端已具备） |
-| 分享链接 + 二维码（服务端快照） | ✅ | **降级**：无后端，改为纯下载 PNG；或本地生成 dataURL 自用 |
-| 多用户注册登录 / token | ✅ | **去掉**：纯前端无意义，改为单用户本地态 |
-| SQLite 持久化 / 跨会话 | ✅ | **降级**：IndexedDB 存记录，localStorage 存分类修正与设置 |
-| Excel 导出 | 无 | **新增**（对方项目有）：可用 ExcelJS/SheetJS 出 7 Sheet 带样式 |
+| 功能                   | Python 版 | JS 版处理                                         |
+| -------------------- | -------- | ---------------------------------------------- |
+| 上传解析 / 去重 / 三口径      | ✅        | 完整移植                                           |
+| 月度趋势 + 下钻            | ✅        | 移植（图表已有 ECharts）                               |
+| 消费类目 / 时间热力 / 商家 TOP | ✅        | 移植                                             |
+| 明细检索 / 逐笔分类理由        | ✅        | 移植                                             |
+| 订阅与固定支出 / 消费观察       | ✅        | 移植                                             |
+| 消费人格                 | ✅        | 移植                                             |
+| 分享卡片 PNG / 弹图        | ✅        | 复用现有 Canvas 渲染逻辑（纯前端已具备）                       |
+| 分享链接 + 二维码（服务端快照）    | ✅        | **降级**：仅导出 PNG / 复制文本，无链接+二维码（无后端）           |
+| 多用户注册登录 / token      | ✅        | **去掉**：纯前端无意义，改为单用户本地态                         |
+| SQLite 持久化 / 跨会话     | ✅        | **降级**：明细留内存刷新即走；localStorage 存分类修正与设置（无 IndexedDB） |
+| Excel 导出             | 无        | **本次不做**：分享降级后聚焦核心链路，导出可用 PNG；如后续需要再加 |
 
 ## 六、分支与提交策略
 
-- 从 `main` 拉新分支：`js-web-port`。
-- 计划落地后，在这个分支上分阶段提交：①解析+口径核心 ②统计与图表 ③UI 改造 ④分享与导出 ⑤README 与 Pages 配置。
+- 分支：`js-port`（已从 `main` @ `b3e7fb9` 拉出并推送）。
+- 纯前端静态站点放仓库根 `site/` 目录（index.html + assets/*.js + vendor/* + samples/），与 Python 源码并存互不干扰。
+- 分阶段提交：①解析+口径核心 ②统计与聚合 ③UI 改造 ④Node 回归 ⑤README 与 Pages 配置。
 - 每个阶段用 `samples/` 做回归，口径基准对齐第四节。
-- 主分支 `main` 保持不动；JS 版稳定后再决定是否合并或独立发布。
-- **Pages 恢复**：你刚删了 `gh-pages` 分支，当前 `https://danjuanyang.github.io/bill-insight/` 已 404。JS 版完成后可用它重建 gh-pages（或改用 `/docs` 目录），一并恢复站点。
+- 主分支 `main` 保持不动；JS 版稳定后把 `site/` 内容发布到 `gh-pages` 分支。
+- **Pages 恢复**：`gh-pages` 分支已被删除，当前 `https://danjuanyang.github.io/bill-insight/` 返回 404。JS 版完成后重建 gh-pages 分支，一并恢复站点。
 
 ## 七、验证计划
 
@@ -85,19 +97,20 @@
 
 ## 八、风险与应对
 
-- **xlsx 解析**：自研 zip+xml 工作量大；优先引 SheetJS（社区版 MIT），体积换稳定。
+- **xlsx 解析**：自研 zip+xml —— 解析 zip 中央目录 + `DecompressionStream('deflate-raw')` 解压 + DOMParser 读 sharedStrings/sheet1；用样例 xlsx 交叉验证。不支持加密/超大/xlsx 特例（账单原件足够）。
 - **GBK 解码**：依赖浏览器 `TextDecoder('gbk')`，现代浏览器均支持，需在 README 标注浏览器要求。
 - **口径漂移**：JS 与 Python 两份逻辑并存，易不一致；用同一份样例做交叉回归，口径基准固化在测试里。
-- **"在线"但数据只在浏览器**：要在 UI 明确提示"刷新页面数据清空（除非开启本地缓存）"，避免用户误解为云端保存。
+- **"在线"但数据只在浏览器**：要在 UI 明确提示"数据仅在浏览器内存，刷新即清空"，避免用户误解为云端保存。
 
 ## 九、交付物
 
-- 分支 `js-port` 上的纯前端静态站点（index.html + assets/*.js + vendor/*）。
+- 分支 `js-port` 上的纯前端静态站点 `site/`（index.html + assets/*.js + vendor/* + samples/）。
 - 更新后的 README（说明 JS 版与 Python 版的分工、部署方式、隐私口径）。
-- 回归脚本/说明，固化样例基准数字。
+- Node 回归脚本 `site/tools/verify.js`，固化样例基准数字。
 - 恢复的 GitHub Pages 站点。
 
 ---
 
-**状态：计划阶段，待你确认后开工。**
-**待确认点：①多用户/登录是否彻底去掉？②本地持久化用 localStorage 还是 IndexedDB？③xlsx 用 SheetJS 还是自研 zip+xml？④分享的"链接+二维码"是否接受降级为仅 PNG？**
+**状态：已确认四项决策，开工中。**  
+**决策：①删登录 ②明细内存+配置localStorage（无IndexedDB） ③自研zip+xml ④分享降级PNG/复制文本。**
+

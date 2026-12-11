@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#ffffff" />
+<title>账单显微镜 | 微信 / 支付宝账单分析</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 22V14m5.5 8V9m5.5 13v-6m5.5 6V11' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ 侧栏 ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none">
+          <path d="M6 18.5V11m5.3 7.5V7.5m5.3 11v-4m5.4 4V9.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-copy">
+        <h1>账单显微镜</h1>
+        <p>微信 / 支付宝 · 本地解析</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="nav-group-title">分析</div>
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="6" height="6" rx="1.3"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.3"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.3"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.3"/></svg>
+          <span>总览</span>
+        </button>
+        <button class="nav-item" data-view="monthly">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5h14M5 13V8m4 5V4.5m4 8.5V10m4 3V6"/></svg>
+          <span>月度趋势</span>
+        </button>
+        <button class="nav-item" data-view="category">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5a7.5 7.5 0 1 0 7.5 7.5H10V2.5Z"/><path d="M12.5 2.8A7.5 7.5 0 0 1 17.2 7.5H12.5V2.8Z"/></svg>
+          <span>消费类目</span>
+        </button>
+        <button class="nav-item" data-view="time">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13" rx="2"/><path d="M2.5 8h15M7 2.5v3m6-3v3"/></svg>
+          <span>消费时间</span>
+        </button>
+        <button class="nav-item" data-view="merchant">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.5 4h11L17 9.5M3 9.5h14m-14 0v7h14v-7M7 16.5v-4h6v4"/></svg>
+          <span>商家排行</span>
+        </button>
+        <button class="nav-item" data-view="subscriptions">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5v15M6 5.5h5.5a2.5 2.5 0 0 1 0 5H6m0 0h6a2.5 2.5 0 0 1 0 5H6"/></svg>
+          <span>订阅与固定支出</span>
+        </button>
+        <button class="nav-item" data-view="anomalies">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8 18 17H2L10 2.8Z"/><path d="M10 8v4m0 2.2v.2"/></svg>
+          <span>消费观察</span>
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">数据</div>
+        <button class="nav-item" data-view="records">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h7l3 3v12H5v-15Z"/><path d="M12 2.5v3h3M7.5 10h5m-5 3h5"/></svg>
+          <span>交易明细</span>
+        </button>
+        <button class="nav-item" data-view="data">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M3 12v3.5A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>
+          <span>数据管理</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span class="privacy-dot"></span>
+      <span>数据仅存本机</span>
+    </div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <div class="main-wrap">
+
+    <header class="topbar">
+      <div class="crumbs" id="crumbs">总览</div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-share" id="btnShare" hidden>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="10" r="2.2"/><circle cx="15" cy="5" r="2.2"/><circle cx="15" cy="15" r="2.2"/><path d="M7 9l6-3M7 11l6 3"/></svg>
+          分享
+        </button>
+        <button class="btn btn-secondary" id="btnDemo">载入示例数据</button>
+        <button class="btn btn-primary" id="btnUploadTop">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M3 12v3.5A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>
+          上传账单
+        </button>
+        <span class="local-chip" title="账单只在浏览器内处理，刷新即清空">本地模式 · 数据不出浏览器</span>
+      </div>
+    </header>
+
+    <!-- 筛选工具栏：只在分析视图显示 -->
+    <div class="toolbar" id="toolbar">
+      <div class="tool-group">
+        <span class="tool-label">来源</span>
+        <div class="seg" id="segPlatform">
+          <button class="seg-item active" data-platform="all">全部</button>
+          <button class="seg-item" data-platform="wechat">微信支付</button>
+          <button class="seg-item" data-platform="alipay">支付宝</button>
+        </div>
+      </div>
+      <div class="tool-group">
+        <span class="tool-label">口径</span>
+        <div class="seg" id="segScope">
+          <button class="seg-item active" data-scope="consume">消费口径</button>
+          <button class="seg-item" data-scope="all">全部支出</button>
+        </div>
+      </div>
+      <div class="tool-spacer"></div>
+      <div class="tool-group">
+        <span class="tool-label">月份</span>
+        <select class="select month-select" id="monthSelect"><option value="all">全部月份</option></select>
+      </div>
+    </div>
+
+    <!-- 空状态 -->
+    <section class="empty-state" id="emptyState">
+      <svg class="empty-illustration" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M32 20h56v80l-9-6-9 6-10-6-10 6-9-6-9 6V20Z"/>
+        <path d="M45 44h30M45 58h30M45 72h18"/>
+        <circle cx="86" cy="86" r="20" fill="#fff"/>
+        <path d="M77 86h18m-9-9v18"/>
+      </svg>
+      <h2>尚无账单数据</h2>
+      <p>上传账单文件开始分析，或先载入示例数据查看完整效果</p>
+      <button class="btn btn-primary" id="btnDemo2">载入示例数据</button>
+    </section>
+
+    <!-- ============ 视图容器 ============ -->
+    <main class="content" id="content" hidden>
+
+      <!-- ---- 总览 ---- -->
+      <section class="view active" id="view-overview">
+        <div class="calibre" id="calibre">
+          <span class="calibre-label">计算口径</span>
+          <span id="calibreText">口径说明</span>
+          <button class="text-link" id="calibreMore">查看规则</button>
+        </div>
+        <div class="calibre-detail" id="calibreDetail" hidden>
+          <p><b>净支出 = 毛支出 − 退款</b>。支付宝官方“支出”已扣退款，微信原始账单没扣，两边直接相加会虚高，因此统一还原成净额。</p>
+          <p><b>不计收支已剔除</b>：信用卡还款、余额宝 / 零钱通申赎、提现充值属于“钱在自己口袋之间挪动”，不进消费统计，单列为“资金流转”。</p>
+          <p><b>消费口径</b>不含「人情往来」「金融保险」；切到“全部支出”可查看红包转账与理财手续费。</p>
+          <p><b>重复导出自动去重</b>：同一平台 + 同一交易单号只保留一条，多次导出的重叠区间不会重复计数。</p>
+        </div>
+
+        <section class="kpi-grid">
+          <article class="kpi kpi-primary">
+            <div class="kpi-head"><span>净支出 <em id="heroScope">消费口径</em></span><span class="kpi-range" id="heroRange"></span></div>
+            <div class="kpi-value"><small>¥</small><span id="heroNet">0</span></div>
+            <div class="kpi-foot"><span id="heroCount">0 笔收支</span><span id="heroNeutral">资金流转已剔除</span></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-head"><span>收入</span><span class="kpi-tag">INCOME</span></div>
+            <div class="kpi-value income" id="heroIncome">¥0</div>
+            <div class="kpi-foot"><span>收支结余</span><b id="heroBalance">¥0</b></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-head"><span>毛支出</span><span class="kpi-tag">GROSS</span></div>
+            <div class="kpi-value" id="heroGross">¥0</div>
+            <div class="kpi-foot"><span>其中退款</span><b class="refund" id="heroRefund">¥0</b></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-head"><span>日均支出</span><span class="kpi-tag">AVG / DAY</span></div>
+            <div class="kpi-value" id="heroAvg">¥0</div>
+            <div class="kpi-foot"><span>笔均支出</span><b id="heroAvgTx">¥0</b></div>
+          </article>
+        </section>
+
+        <section class="insight-strip" id="insights"></section>
+
+        <section class="persona-card" id="personaCard" hidden>
+          <div class="persona-loading" id="personaLoading">正在生成消费画像…</div>
+          <div class="persona-body" id="personaBody" hidden>
+            <div class="persona-top">
+              <div class="persona-badge">
+                <span class="persona-label">消费人格</span>
+                <strong class="persona-name" id="personaName"></strong>
+                <span class="persona-headline" id="personaHeadline"></span>
+              </div>
+              <div class="persona-tagbox" id="personaTags"></div>
+            </div>
+            <p class="persona-narrative" id="personaNarrative"></p>
+            <div class="persona-bottom">
+              <div class="persona-facets">
+                <div class="persona-subtitle">类目构成</div>
+                <div id="personaFacets"></div>
+              </div>
+              <div class="persona-aside">
+                <div class="persona-subtitle">数据依据</div>
+                <ul id="personaEvidence"></ul>
+                <div class="persona-note">由本地消费数据归纳，仅为描述，不作价值判断</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-title">分析模块 <span>点击卡片进入，按需展开明细</span></div>
+        <section class="module-grid" id="moduleGrid">
+          <button class="module-card" data-view="monthly">
+            <div class="module-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 15V9m4 6V5m4 10v-4m4 4V7"/></svg>
+            </div>
+            <div class="module-body"><h3>月度趋势</h3><p id="modMonthly">逐月收支与环比</p></div>
+            <span class="module-go">进入 <b>→</b></span>
+          </button>
+          <button class="module-card" data-view="category">
+            <div class="module-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15V3.4Z"/></svg>
+            </div>
+            <div class="module-body"><h3>消费类目</h3><p id="modCategory">钱都花在哪儿</p></div>
+            <span class="module-go">进入 <b>→</b></span>
+          </button>
+          <button class="module-card" data-view="time">
+            <div class="module-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>
+            </div>
+            <div class="module-body"><h3>消费时间</h3><p id="modTime">星期 × 时段热力</p></div>
+            <span class="module-go">进入 <b>→</b></span>
+          </button>
+          <button class="module-card" data-view="merchant">
+            <div class="module-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 4.5 4h15L21 10M3 10h18m-18 0v10h18V10M8 20v-5h8v5"/></svg>
+            </div>
+            <div class="module-body"><h3>商家排行</h3><p id="modMerchant">最常光顾的商家</p></div>
+            <span class="module-go">进入 <b>→</b></span>
+          </button>
+          <button class="module-card" data-view="subscriptions">
+            <div class="module-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 6h6a3 3 0 0 1 0 6H8m0 0h7a3 3 0 0 1 0 6H8"/></svg>
+            </div>
+            <div class="module-body"><h3>订阅与固定支出</h3><p id="modSub">每月固定扣款与年化成本</p></div>
+            <span class="module-go">进入 <b>→</b></span>
+          </button>
+          <button class="module-card" data-view="anomalies">
+            <div class="module-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20H2L12 3.5Z"/><path d="M12 9v5m0 2.5v.2"/></svg>
+            </div>
+            <div class="module-body"><h3>消费观察</h3><p id="modAnomaly">异常大额与夜间交易</p></div>
+            <span class="module-go">进入 <b>→</b></span>
+          </button>
+        </section>
+      </section>
+
+      <!-- ---- 月度趋势 ---- -->
+      <section class="view" id="view-monthly">
+        <div class="view-head">
+          <div><h2>月度趋势</h2><p>点击任意月份，就地展开该月明细</p></div>
+          <div class="view-head-note" id="monthlyNote"></div>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><h3>全年收支</h3><span class="panel-note">柱：净支出　线：收入 · 点击柱子下钻</span></div>
+          <div class="chart chart-month" id="chartMonth"></div>
+        </article>
+        <div class="drill-slot" id="drill-monthly"></div>
+      </section>
+
+      <!-- ---- 消费类目 ---- -->
+      <section class="view" id="view-category">
+        <div class="view-head">
+          <div><h2>消费类目</h2><p>点击环图或右侧类目，展开该类目的明细</p></div>
+          <div class="view-head-note" id="categoryNote"></div>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><h3>类目分布</h3><span class="panel-note" id="catHint"></span></div>
+          <div class="cat-layout">
+            <div class="chart chart-donut" id="chartCat"></div>
+            <ul class="cat-list" id="catList"></ul>
+          </div>
+        </article>
+        <div class="drill-slot" id="drill-category"></div>
+      </section>
+
+      <!-- ---- 消费时间 ---- -->
+      <section class="view" id="view-time">
+        <div class="view-head">
+          <div><h2>消费时间</h2><p>点击热力格子或小时柱，展开该时段的交易</p></div>
+          <div class="view-head-note" id="timeNote"></div>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><h3>星期 × 小时热力</h3><span class="panel-note">颜色越深支出越高 · 点击格子下钻</span></div>
+          <div class="chart chart-heat" id="chartHeat"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>24 小时支出</h3><span class="panel-note">点击柱子下钻</span></div>
+          <div class="chart chart-hour" id="chartHour"></div>
+        </article>
+        <div class="drill-slot" id="drill-time"></div>
+      </section>
+
+      <!-- ---- 商家排行 ---- -->
+      <section class="view" id="view-merchant">
+        <div class="view-head">
+          <div><h2>商家排行</h2><p>点击任意商家，展开在该商家的全部交易</p></div>
+          <div class="view-head-note" id="merchantNote"></div>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><h3>TOP 商家</h3><span class="panel-note">按支出金额 · 点击条形下钻</span></div>
+          <div class="chart chart-merchant" id="chartMerchant"></div>
+        </article>
+        <div class="drill-slot" id="drill-merchant"></div>
+      </section>
+
+      <!-- ---- 订阅与固定支出 ---- -->
+      <section class="view" id="view-subscriptions">
+        <div class="view-head">
+          <div><h2>订阅与固定支出</h2><p>每月重复出现的固定扣款，按商户识别 · 相对你自己历史的稳定支出</p></div>
+          <div class="view-head-note" id="subNote"></div>
+        </div>
+        <div class="calibre" id="subCalibre">
+          <span class="calibre-label">识别规则</span>
+          <span>连续 ≥3 个月出现 · 月均 ≤2 笔 · 金额波动 CV ≤0.20。高频消费（如天天买咖啡）不算订阅，单独列在下方。</span>
+        </div>
+        <div class="kpi-grid kpi-grid-3" id="subKpis"></div>
+        <article class="panel" style="margin-top:16px">
+          <div class="panel-head"><h3>识别出的固定支出</h3><span class="panel-note" id="subCount"></span></div>
+          <div class="table-wrap" id="subTable"></div>
+        </article>
+        <article class="panel" id="subHighPanel" hidden style="margin-top:16px">
+          <div class="panel-head"><h3>高频稳定商户</h3><span class="panel-note">金额稳定但每月多笔，不计入订阅 · 多为日常消费</span></div>
+          <div class="table-wrap" id="subHighTable"></div>
+        </article>
+      </section>
+
+      <!-- ---- 消费观察 ---- -->
+      <section class="view" id="view-anomalies">
+        <div class="view-head">
+          <div><h2>消费观察</h2><p>相对你自己历史偏高的单笔，以及夜间交易 · 不是价值判断，只是数据提示</p></div>
+          <div class="view-head-note" id="anomalyNote"></div>
+        </div>
+        <div class="calibre" id="anomalyCalibre">
+          <span class="calibre-label">判定口径</span>
+          <span>异常大额 = 金额进所属类目前 5% 且高于该商户常态 2.5 倍；固定支出已剔除。夜间 = 23:00–05:00。</span>
+        </div>
+        <div class="kpi-grid kpi-grid-3" id="anomalyKpis"></div>
+        <article class="panel" style="margin-top:16px">
+          <div class="panel-head"><h3>金额偏高的单笔</h3><span class="panel-note" id="bigCount"></span></div>
+          <div class="table-wrap" id="bigTable"></div>
+        </article>
+        <article class="panel" style="margin-top:16px">
+          <div class="panel-head"><h3>夜间交易</h3><span class="panel-note">23:00 至 05:00</span></div>
+          <div id="nightBox"></div>
+        </article>
+      </section>
+
+      <!-- ---- 交易明细 ---- -->
+      <section class="view" id="view-records">
+        <div class="view-head">
+          <div><h2>交易明细</h2><p>所有流水，支持搜索与筛选</p></div>
+          <div class="view-head-note" id="recordTotal"></div>
+        </div>
+        <article class="panel">
+          <div class="table-tools">
+            <input class="input search" id="search" placeholder="搜索商户 / 商品 / 备注" />
+            <select class="input select" id="catFilter"></select>
+          </div>
+          <div class="table-wrap">
+            <table class="tx-table">
+              <thead><tr>
+                <th>交易时间</th><th>来源</th><th>交易对象</th><th>类目</th>
+                <th>支付方式</th><th>状态</th><th class="align-right">金额</th>
+              </tr></thead>
+              <tbody id="records"></tbody>
+            </table>
+          </div>
+          <button class="btn btn-ghost load-more" id="loadMore" hidden>加载更多</button>
+        </article>
+      </section>
+
+      <!-- ---- 数据管理 ---- -->
+      <section class="view" id="view-data">
+        <div class="view-head">
+          <div><h2>数据管理</h2><p>导入账单、查看批次、清空数据</p></div>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><h3>导入账单</h3><span class="panel-note">拖拽或点击选择，支持多选</span></div>
+          <div class="drop" id="drop">
+            <span class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+              </svg>
+            </span>
+            <div class="drop-copy">
+              <strong>上传账单文件</strong>
+              <span>微信 .csv / .xlsx、支付宝 .csv · 支持多选与拖拽</span>
+            </div>
+            <span class="drop-action">选择文件</span>
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.txt" multiple hidden />
+          </div>
+          <div class="upload-list" id="uploadList"></div>
+          <p class="export-hint">
+            <b>导出路径</b>
+            微信：我 → 服务 → 钱包 → 账单 → 常见问题 → 下载账单
+            <span class="sep"></span>
+            支付宝：我的 → 账单 → 右上角菜单 → 开具交易流水证明
+          </p>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>已导入批次</h3><span class="panel-note" id="coverageNote"></span></div>
+          <div id="coverageList" class="coverage-list"></div>
+        </article>
+        <article class="panel danger-zone">
+          <div><h3>清空数据</h3><p>删除本机所有已导入的账单，不可撤销</p></div>
+          <button class="btn btn-danger" id="btnReset">清空所有数据</button>
+        </article>
+      </section>
+
+      <footer class="foot">
+        <span>数据仅存于本机 <code>data/bills.db</code>，不联网、不上传。</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- 就地展开的下钻抽屉（由 JS 填充并挂载到对应 drill-slot） -->
+
+<!-- ============ 分享卡片弹窗 ============ -->
+<div class="modal-overlay" id="shareModal" hidden>
+  <div class="modal share-modal" role="dialog" aria-modal="true" aria-label="生成分享卡片">
+    <div class="modal-head">
+      <div>
+        <h2>生成分享卡片</h2>
+        <p>卡片只含脱敏聚合数据，不含任何账单明细</p>
+      </div>
+      <button class="modal-close" id="shareClose" title="关闭">&times;</button>
+    </div>
+
+    <div class="share-body">
+      <!-- 左：配置 -->
+      <div class="share-config">
+        <div class="cfg-field">
+          <label for="shareTitle">卡片标题</label>
+          <input type="text" id="shareTitle" maxlength="30" placeholder="我的消费画像" value="我的消费画像" />
+        </div>
+        <div class="cfg-field">
+          <label for="shareByline">署名（可选）</label>
+          <input type="text" id="shareByline" maxlength="30" placeholder="例如：2024 年度" value="" />
+        </div>
+        <div class="cfg-field">
+          <label>卡片配色</label>
+          <div class="theme-picker" id="themePicker">
+            <button type="button" class="theme-opt active" data-theme="jade"><span class="theme-swatch jade"></span>青绿</button>
+            <button type="button" class="theme-opt" data-theme="night"><span class="theme-swatch night"></span>墨夜</button>
+            <button type="button" class="theme-opt" data-theme="sunrise"><span class="theme-swatch sunrise"></span>暖阳</button>
+          </div>
+        </div>
+        <div class="cfg-field">
+          <label>展示内容 <span class="cfg-hint">勾选卡片要展示的模块</span></label>
+          <div class="cfg-modules">
+            <label class="mod-check"><input type="checkbox" data-mod="overview" checked /><span>总览数字 <em>净支出 / 笔数 / 月均</em></span></label>
+            <label class="mod-check"><input type="checkbox" data-mod="persona" checked /><span>消费人格 <em>人格名 / 文案 / 标签</em></span></label>
+            <label class="mod-check"><input type="checkbox" data-mod="categories" checked /><span>消费构成 <em>类目占比</em></span></label>
+            <label class="mod-check"><input type="checkbox" data-mod="biggest" /><span>最大开支 <em>单笔最高金额与类目</em></span></label>
+            <label class="mod-check"><input type="checkbox" data-mod="monthly" /><span>月度趋势 <em>逐月净支出</em></span></label>
+            <label class="mod-check sensitive"><input type="checkbox" data-mod="merchants" /><span>商家 TOP <em class="sens-tag">含敏感商户名</em></span></label>
+          </div>
+        </div>
+        <div class="share-actions">
+          <button class="btn btn-secondary" id="shareSaveLocal">保存到本地</button>
+          <button class="btn btn-secondary" id="shareViewImage">弹出图片</button>
+          <button class="btn btn-primary" id="shareMakeLink">复制分享文案</button>
+        </div>
+        <div class="share-tip" id="shareTip">提示：卡片完全在本地生成，不上传任何数据。可保存 PNG、弹出图片，或复制一段脱敏文案发朋友圈。</div>
+      </div>
+
+      <!-- 右：预览 -->
+      <div class="share-preview">
+        <div class="preview-frame">
+          <canvas id="shareCanvas" width="750" height="1000"></canvas>
+          <div class="preview-loading" id="shareLoading" hidden>正在生成卡片…</div>
+        </div>
+        <div class="link-box" id="shareLinkBox" hidden>
+          <label>脱敏分享文案</label>
+          <textarea id="shareUrl" readonly rows="6"></textarea>
+          <div class="link-row" style="margin-top:10px">
+            <button class="btn btn-primary" id="shareCopyLink">复制文案</button>
+          </div>
+          <div class="link-note">文案只含聚合数字与人格描述，不含任何账单明细、商户单号或原始数据。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 图片大图查看 ============ -->
+<div class="modal-overlay" id="imageModal" hidden>
+  <div class="modal image-modal" role="dialog" aria-modal="true" aria-label="卡片大图">
+    <div class="modal-head">
+      <div><h2>卡片预览</h2><p>右键图片可另存为，或点下方按钮下载</p></div>
+      <button class="modal-close" id="imageClose" title="关闭">&times;</button>
+    </div>
+    <div class="image-body"><img id="shareBigImage" alt="分享卡片" /></div>
+    <div class="image-foot">
+      <button class="btn btn-primary" id="imageDownload">下载 PNG</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="./vendor/echarts.min.js"></script>
+<script src="./assets/xlsx.js"></script>
+<script src="./assets/parser.js"></script>
+<script src="./assets/classify.js"></script>
+<script src="./assets/store.js"></script>
+<script src="./assets/analytics.js"></script>
+<script src="./assets/api.js"></script>
+<script src="./app.js?v=1"></script>
+</body>
+</html>

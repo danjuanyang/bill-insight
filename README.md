@@ -92,7 +92,6 @@ bill-insight/
 ├─ samples/               # 示例账单（刻意埋了 4 类坑，见下）
 ├─ tools/make_samples.py  # 重新生成示例账单
 ├─ tools/test_parse.py    # 解析回归测试（26 项，含两份真实 xlsx 模板）
-├─ docs/                  # 设计方案文档
 └─ data/bills.db          # 你的数据（自动创建，删掉即清空；旁边 .bak-* 是升级前备份）
 ```
 
